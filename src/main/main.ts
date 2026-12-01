@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, safeStorage } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage } from 'electron';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -97,6 +97,25 @@ function createWindow(): void {
   if (bounds?.isMaximized) {
     mainWindow.maximize();
   }
+
+  mainWindow.webContents.on('context-menu', (_event, params) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (params.isEditable) {
+      const editMenu = Menu.buildFromTemplate([
+        { role: 'cut', enabled: params.editFlags.canCut },
+        { role: 'copy', enabled: params.editFlags.canCopy },
+        { role: 'paste', enabled: params.editFlags.canPaste },
+        { type: 'separator' },
+        { role: 'selectAll', enabled: params.editFlags.canSelectAll },
+      ]);
+      editMenu.popup({ window: mainWindow });
+    } else if (params.selectionText.trim().length > 0) {
+      const copyMenu = Menu.buildFromTemplate([
+        { role: 'copy', enabled: params.editFlags.canCopy },
+      ]);
+      copyMenu.popup({ window: mainWindow });
+    }
+  });
 
   const rendererHtml = path.join(__dirname, '../renderer/index.html');
   const devUrl = process.env.VITE_DEV_SERVER_URL;

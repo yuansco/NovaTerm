@@ -491,7 +491,8 @@ body,
 
 .form-field input,
 .form-field select,
-.form-field textarea {
+.form-field textarea,
+.modal-body input:not([type='checkbox']) {
   background: var(--nt-window-bg);
   color: var(--nt-text-primary);
   border: 1px solid var(--nt-border-color);
@@ -504,7 +505,8 @@ body,
 
 .form-field input:focus,
 .form-field select:focus,
-.form-field textarea:focus {
+.form-field textarea:focus,
+.modal-body input:not([type='checkbox']):focus {
   border-color: var(--nt-accent-color);
 }
 
