@@ -245,9 +245,9 @@ const ZH_TW: Translations = {
       about: '關於 NovaTerm',
     },
     about: {
-      subtitle: 'Ubuntu 現代化終端機桌面應用程式 (v1.0.2)',
+      subtitle: '跨平台現代化終端機桌面應用程式 • Linux & Windows (v1.0.2)',
       description:
-        'NovaTerm 是一款專為 Ubuntu 桌面環境設計的現代化終端機模擬器，整合智慧分頁、無限層級分割窗格、內建 SSH 客戶端與工作區狀態記憶，提供高效且可高度自訂的開發維運體驗。',
+        'NovaTerm 是一款支援 Ubuntu / Linux 與 Windows 桌面環境的現代化終端機模擬器，整合智慧分頁、無限層級分割窗格、內建 SSH 客戶端與工作區狀態記憶，提供高效且可高度自訂的開發維運體驗。',
       featuresTitle: '核心功能特色',
       features: [
         '智慧分頁（新增、雙擊重新命名、拖曳排序）與無限層級水平／垂直分割窗格',
@@ -412,9 +412,9 @@ const EN: Translations = {
       about: 'About',
     },
     about: {
-      subtitle: 'Modern Ubuntu Desktop Terminal Emulator (v1.0.2)',
+      subtitle: 'Modern Cross-Platform Desktop Terminal Emulator • Linux & Windows (v1.0.2)',
       description:
-        'NovaTerm is a modern terminal emulator crafted for Ubuntu desktops, combining smart tabs, unlimited split panes, a built-in SSH client, and automatic workspace persistence.',
+        'NovaTerm is a modern cross-platform terminal emulator for Ubuntu / Linux and Windows desktops, combining smart tabs, unlimited split panes, a built-in SSH client, and automatic workspace persistence.',
       featuresTitle: 'Core Highlights',
       features: [
         'Smart tabs (add, double-click rename, drag reorder) & unlimited horizontal/vertical split panes',
