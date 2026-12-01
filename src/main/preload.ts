@@ -7,6 +7,9 @@ import {
   SessionDataEvent,
   SessionStatusEvent,
   SshProfile,
+  UpdateCheckResult,
+  UpdateInstallResult,
+  UpdateProgressEvent,
   WorkspaceState,
 } from '../shared/types';
 
@@ -50,6 +53,11 @@ export interface NovaTermApi {
     minimize(): void;
     maximize(): void;
     close(): void;
+  };
+  updater: {
+    checkForUpdates(): Promise<UpdateCheckResult>;
+    downloadAndInstall(downloadUrl: string, fileName: string): Promise<UpdateInstallResult>;
+    onProgress(callback: (progress: UpdateProgressEvent) => void): () => void;
   };
 }
 
@@ -151,6 +159,17 @@ const api: NovaTermApi = {
     minimize: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),
     maximize: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MAXIMIZE),
     close: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_CLOSE),
+  },
+  updater: {
+    checkForUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.UPDATER_CHECK),
+    downloadAndInstall: (downloadUrl, fileName) =>
+      ipcRenderer.invoke(IPC_CHANNELS.UPDATER_INSTALL, downloadUrl, fileName),
+    onProgress: (callback) => {
+      const listener = (_: Electron.IpcRendererEvent, progress: UpdateProgressEvent) =>
+        callback(progress);
+      ipcRenderer.on(IPC_CHANNELS.UPDATER_PROGRESS, listener);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.UPDATER_PROGRESS, listener);
+    },
   },
 };
 

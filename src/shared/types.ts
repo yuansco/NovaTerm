@@ -204,6 +204,29 @@ export interface SessionCwdEvent {
   cwd: string;
 }
 
+export interface UpdateCheckResult {
+  hasUpdate: boolean;
+  currentVersion: string;
+  latestVersion: string;
+  releaseName: string;
+  releaseNotes: string;
+  downloadUrl?: string;
+  fileName?: string;
+  fileSize?: number;
+  publishedAt?: string;
+}
+
+export interface UpdateProgressEvent {
+  receivedBytes: number;
+  totalBytes: number;
+  percent: number;
+}
+
+export interface UpdateInstallResult {
+  success: boolean;
+  message?: string;
+}
+
 export const IPC_CHANNELS = {
   SESSION_CREATE: 'session:create',
   SESSION_WRITE: 'session:write',
@@ -235,4 +258,8 @@ export const IPC_CHANNELS = {
   WINDOW_MINIMIZE: 'window:minimize',
   WINDOW_MAXIMIZE: 'window:maximize',
   WINDOW_CLOSE: 'window:close',
+
+  UPDATER_CHECK: 'updater:check',
+  UPDATER_INSTALL: 'updater:install',
+  UPDATER_PROGRESS: 'updater:progress',
 } as const;

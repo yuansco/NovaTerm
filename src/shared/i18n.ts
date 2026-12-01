@@ -94,6 +94,17 @@ export interface Translations {
       techStack: string;
       repoLabel: string;
     };
+    updater: {
+      checkForUpdates: string;
+      checkingForUpdates: string;
+      upToDate: string;
+      updateAvailable: string;
+      downloadAndInstall: string;
+      downloadingUpdate: string;
+      updateReadyRestart: string;
+      updateFailed: string;
+      noAssetFound: string;
+    };
     appearance: {
       language: string;
       theme: string;
@@ -247,6 +258,17 @@ const ZH_TW: Translations = {
       ],
       techStack: '技術架構：Electron • React • TypeScript • xterm.js (WebGL) • @lydell/node-pty • ssh2',
       repoLabel: 'GitHub 專案首頁',
+    },
+    updater: {
+      checkForUpdates: '檢查更新',
+      checkingForUpdates: '正在檢查更新...',
+      upToDate: '目前已是最新版本',
+      updateAvailable: '發現新版本：',
+      downloadAndInstall: '立即更新',
+      downloadingUpdate: '正在下載更新...',
+      updateReadyRestart: '更新完成！請重新開啟 NovaTerm 以套用最新版本。',
+      updateFailed: '更新失敗：',
+      noAssetFound: '找不到適用於此平台的安裝檔，請前往 GitHub Releases 手動下載。',
     },
     appearance: {
       language: '介面語言 (Language)',
@@ -402,6 +424,17 @@ const EN: Translations = {
       ],
       techStack: 'Tech Stack: Electron • React • TypeScript • xterm.js (WebGL) • @lydell/node-pty • ssh2',
       repoLabel: 'GitHub Repository',
+    },
+    updater: {
+      checkForUpdates: 'Check for Updates',
+      checkingForUpdates: 'Checking for updates...',
+      upToDate: 'NovaTerm is up to date',
+      updateAvailable: 'New version available:',
+      downloadAndInstall: 'Update Now',
+      downloadingUpdate: 'Downloading update...',
+      updateReadyRestart: 'Update completed. Please restart NovaTerm to apply.',
+      updateFailed: 'Update failed:',
+      noAssetFound: 'No installer asset found for this platform. Please download from GitHub Releases.',
     },
     appearance: {
       language: 'Interface Language',

@@ -13,6 +13,7 @@ import {
 import { LogRecorder } from './logging/LogRecorder';
 import { SessionManager } from './session/SessionManager';
 import { ConfigStore, createElectronSecretCipher } from './store/ConfigStore';
+import { checkForUpdates, downloadAndInstallUpdate } from './updater/updateService';
 
 let mainWindow: BrowserWindow | null = null;
 let configStore: ConfigStore;
@@ -299,6 +300,17 @@ function registerIpcHandlers(): void {
     }
     return result.filePaths[0];
   });
+
+  ipcMain.handle(IPC_CHANNELS.UPDATER_CHECK, async () => {
+    return checkForUpdates();
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.UPDATER_INSTALL,
+    async (_event, downloadUrl: string, fileName: string) => {
+      return downloadAndInstallUpdate(downloadUrl, fileName, () => mainWindow);
+    },
+  );
 
   ipcMain.on(IPC_CHANNELS.WINDOW_MINIMIZE, () => {
     mainWindow?.minimize();
