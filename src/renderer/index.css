@@ -28,7 +28,7 @@ body,
   background-color: var(--nt-window-bg);
   color: var(--nt-text-primary);
   font-family: 'Inter', 'Ubuntu', system-ui, -apple-system, sans-serif;
-  font-size: 13px;
+  font-size: var(--nt-ui-font-size, 13px);
   user-select: none;
 }
 
@@ -445,7 +445,7 @@ body,
   background: var(--nt-window-bg);
   color: var(--nt-text-primary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--nt-ui-small-font-size, 12px);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -485,7 +485,7 @@ body,
 }
 
 .form-field label {
-  font-size: 11px;
+  font-size: var(--nt-ui-xs-font-size, 11px);
   color: var(--nt-text-secondary);
 }
 
@@ -497,7 +497,7 @@ body,
   border: 1px solid var(--nt-border-color);
   border-radius: 5px;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--nt-ui-small-font-size, 12px);
   font-family: inherit;
   outline: none;
 }

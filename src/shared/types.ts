@@ -167,6 +167,7 @@ export interface AppConfig {
   customThemes: ThemeSchema[];
   fontFamily: string;
   fontSize: number;
+  uiFontSize?: number;
   lineHeight: number;
   useWebGL: boolean;
   scrollback: number;

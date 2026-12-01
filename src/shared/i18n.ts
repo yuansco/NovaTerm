@@ -110,6 +110,7 @@ export interface Translations {
       theme: string;
       fontFamily: string;
       fontSize: string;
+      uiFontSize: string;
       lineHeight: string;
       scrollback: string;
       webgl: string;
@@ -274,7 +275,8 @@ const ZH_TW: Translations = {
       language: '介面語言 (Language)',
       theme: '24-bit 色彩主題',
       fontFamily: '終端機字型',
-      fontSize: '字體大小 (px)',
+      fontSize: '終端機文字尺寸 (px)',
+      uiFontSize: 'UI 文字尺寸 (px)',
       lineHeight: '行高 (Line Height)',
       scrollback: '回捲緩衝行數 (Scrollback)',
       webgl: 'GPU / WebGL 硬體加速渲染',
@@ -440,7 +442,8 @@ const EN: Translations = {
       language: 'Interface Language',
       theme: '24-bit Color Theme',
       fontFamily: 'Font Family',
-      fontSize: 'Font Size (px)',
+      fontSize: 'Terminal Font Size (px)',
+      uiFontSize: 'UI Font Size (px)',
       lineHeight: 'Line Height',
       scrollback: 'Scrollback Lines',
       webgl: 'GPU / WebGL Hardware Acceleration',

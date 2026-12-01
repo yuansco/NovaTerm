@@ -25,6 +25,7 @@ function makeTabId(): string {
 
 export function useWorkspaceStore() {
   const [isLoaded, setIsLoaded] = useState(false);
+  const saveConfigSeqRef = useRef(0);
   const [tabs, setTabs] = useState<TabState[]>([]);
   const [activeTabId, setActiveTabId] = useState<string>('');
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -320,9 +321,13 @@ export function useWorkspaceStore() {
   );
 
   const updateConfig = useCallback(async (nextConfig: AppConfig) => {
+    const seq = ++saveConfigSeqRef.current;
+    setConfig(nextConfig);
     const saved = await window.novaTerm.config.save(nextConfig);
-    setConfig(saved);
-    setSshProfiles(saved.sshProfiles);
+    if (seq === saveConfigSeqRef.current) {
+      setConfig(saved);
+      setSshProfiles(saved.sshProfiles);
+    }
   }, []);
 
   const upsertSshProfile = useCallback(async (profile: SshProfile) => {

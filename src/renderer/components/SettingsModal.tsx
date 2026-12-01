@@ -125,6 +125,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return JSON.stringify(previewPayload, null, 2);
   }, [draft, tabs, activeTabId]);
 
+  useEffect(() => {
+    setDraft((prev) => ({
+      ...prev,
+      fontSize: config.fontSize,
+      uiFontSize: config.uiFontSize,
+    }));
+  }, [config.fontSize, config.uiFontSize]);
+
+  const applyDraft = (nextDraft: AppConfig) => {
+    setDraft(nextDraft);
+    void onSave(nextDraft);
+  };
+
   const handleSave = async () => {
     await onSave(draft);
     setStatusMessage(t.settingsModal.savedMsg);
@@ -139,18 +152,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       command: 'ls -la',
       appendNewline: true,
     };
-    setDraft({ ...draft, macros: [...draft.macros, newMacro] });
+    applyDraft({ ...draft, macros: [...draft.macros, newMacro] });
   };
 
   const updateMacro = (id: string, patch: Partial<KeyMacro>) => {
-    setDraft({
+    applyDraft({
       ...draft,
       macros: draft.macros.map((m) => (m.id === id ? { ...m, ...patch } : m)),
     });
   };
 
   const removeMacro = (id: string) => {
-    setDraft({
+    applyDraft({
       ...draft,
       macros: draft.macros.filter((m) => m.id !== id),
     });
@@ -206,7 +219,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <select
                   value={draft.language || 'zh-TW'}
                   onChange={(e) =>
-                    setDraft({ ...draft, language: e.target.value as AppLanguage })
+                    applyDraft({ ...draft, language: e.target.value as AppLanguage })
                   }
                 >
                   <option value="zh-TW">繁體中文 (zh-TW)</option>
@@ -217,7 +230,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <label>{t.settingsModal.appearance.theme}</label>
                 <select
                   value={draft.themeId}
-                  onChange={(e) => setDraft({ ...draft, themeId: e.target.value })}
+                  onChange={(e) => applyDraft({ ...draft, themeId: e.target.value })}
                 >
                   {allThemes.map((theme) => (
                     <option key={theme.id} value={theme.id}>
@@ -230,19 +243,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <label>{t.settingsModal.appearance.fontFamily}</label>
                 <input
                   value={draft.fontFamily}
-                  onChange={(e) => setDraft({ ...draft, fontFamily: e.target.value })}
-                />
-              </div>
-              <div className="form-field">
-                <label>{t.settingsModal.appearance.fontSize}</label>
-                <input
-                  type="number"
-                  min={10}
-                  max={32}
-                  value={draft.fontSize}
-                  onChange={(e) =>
-                    setDraft({ ...draft, fontSize: Number(e.target.value) || 14 })
-                  }
+                  onChange={(e) => applyDraft({ ...draft, fontFamily: e.target.value })}
                 />
               </div>
               <div className="form-field">
@@ -254,7 +255,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={2}
                   value={draft.lineHeight}
                   onChange={(e) =>
-                    setDraft({ ...draft, lineHeight: Number(e.target.value) || 1.25 })
+                    applyDraft({ ...draft, lineHeight: Number(e.target.value) || 1.25 })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label>{t.settingsModal.appearance.fontSize}</label>
+                <input
+                  type="number"
+                  min={8}
+                  max={32}
+                  value={draft.fontSize}
+                  onChange={(e) =>
+                    applyDraft({
+                      ...draft,
+                      fontSize: Math.min(32, Math.max(8, Number(e.target.value) || 14)),
+                    })
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label>{t.settingsModal.appearance.uiFontSize}</label>
+                <input
+                  type="number"
+                  min={10}
+                  max={28}
+                  value={draft.uiFontSize ?? draft.fontSize ?? 14}
+                  onChange={(e) =>
+                    applyDraft({
+                      ...draft,
+                      uiFontSize: Math.min(28, Math.max(10, Number(e.target.value) || 14)),
+                    })
                   }
                 />
               </div>
@@ -266,16 +297,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={100000}
                   value={draft.scrollback}
                   onChange={(e) =>
-                    setDraft({ ...draft, scrollback: Number(e.target.value) || 10000 })
+                    applyDraft({ ...draft, scrollback: Number(e.target.value) || 10000 })
                   }
                 />
               </div>
-              <div className="form-field full">
+              <div className="form-field">
                 <label>{t.settingsModal.appearance.webgl}</label>
                 <select
                   value={draft.useWebGL ? 'true' : 'false'}
                   onChange={(e) =>
-                    setDraft({ ...draft, useWebGL: e.target.value === 'true' })
+                    applyDraft({ ...draft, useWebGL: e.target.value === 'true' })
                   }
                 >
                   <option value="true">{t.settingsModal.appearance.webglEnabled}</option>
@@ -353,7 +384,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <input
                   value={draft.autoCommands.onNewLocalTab}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       autoCommands: {
                         ...draft.autoCommands,
@@ -369,7 +400,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <input
                   value={draft.autoCommands.onNewSshTab}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       autoCommands: {
                         ...draft.autoCommands,
@@ -388,7 +419,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={5000}
                   value={draft.autoCommands.delayMs}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       autoCommands: {
                         ...draft.autoCommands,
@@ -408,7 +439,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <select
                   value={draft.logQuota.enabled ? 'true' : 'false'}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
@@ -426,7 +457,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <select
                   value={draft.logQuota.stripAnsi ? 'true' : 'false'}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
@@ -447,7 +478,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={1024}
                   value={draft.logQuota.maxFileSizeMB}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
@@ -465,7 +496,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={10000000}
                   value={draft.logQuota.maxLines}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
@@ -483,7 +514,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max={50}
                   value={draft.logQuota.maxRotatedFiles}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
@@ -498,7 +529,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <input
                   value={draft.logQuota.logDirectory}
                   onChange={(e) =>
-                    setDraft({
+                    applyDraft({
                       ...draft,
                       logQuota: {
                         ...draft.logQuota,
