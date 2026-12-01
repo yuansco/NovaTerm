@@ -20,11 +20,27 @@ Once installed, you can launch **NovaTerm** from your desktop application launch
 - **Floating Quick Commands**: Draggable, resizable floating panel for one-click execution of single-line or multi-line commands in the active pane.
 - **Session & State Persistence**: Automatically saves and restores tabs, split pane binary tree ratios, and local working directories (`CWD`) across restarts.
 - **24-bit True Color Themes & Bilingual UI**: Built-in One Dark, Dracula, Monokai, Solarized Dark, and Nord themes with extensible custom CSS support, plus Traditional Chinese (`zh-TW`) and English (`en`) UI.
+- **Independent Terminal & UI Scaling**: Configure terminal font size (`8–32 px`) and UI font size (`10–28 px`) independently via Settings (with instant live-apply) or `Ctrl + Wheel` / `Ctrl + Alt + Wheel`.
+- **In-App Update Checker**: Check GitHub Releases directly from **Settings → About** and download/install updates with live progress (`.deb` on Linux, NSIS installer on Windows).
 - **Productivity Tools**:
   - Right-click context menu: Copy (automatically copies full terminal buffer when nothing is selected), Paste, Save Log Snapshot (`.txt`), and Continuous Log Streaming (`.log`) with size/line rotation.
   - Custom key macros (e.g. `F1` -> `cd ~/project;python -m venv venv`).
   - Auto-run startup commands for new local tabs and SSH connections.
   - Full JSON configuration export/import for backup and migration.
+
+## Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + Shift + T` | New local tab |
+| `Ctrl + Shift + D` | Split pane vertically |
+| `Ctrl + Shift + E` | Split pane horizontally |
+| `Ctrl + Shift + W` | Close active pane |
+| `Ctrl + Shift + S` | Toggle SSH Connection Manager |
+| `Alt + Arrow` | Focus adjacent pane |
+| `Ctrl + Shift + Arrow` | Resize active split pane |
+| `Ctrl + Wheel` | Adjust terminal font size |
+| `Ctrl + Alt + Wheel` | Adjust UI font size |
 
 
 ### Run from Source
