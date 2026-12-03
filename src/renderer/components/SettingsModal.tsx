@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { getTranslations } from '../../shared/i18n';
-import { BUILTIN_THEMES } from '../../shared/themes';
+import { BUILTIN_THEMES, resolveTheme } from '../../shared/themes';
 import {
   AppConfig,
   AppLanguage,
@@ -108,6 +108,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   // Live preview of selected language inside the modal!
   const t = useMemo(() => getTranslations(draft.language), [draft.language]);
   const allThemes = [...BUILTIN_THEMES, ...draft.customThemes];
+  const darkThemes = allThemes.filter((theme) => theme.isDark);
+  const lightThemes = allThemes.filter((theme) => !theme.isDark);
+  const activeThemeObj = resolveTheme(draft.themeId, draft.customThemes);
+  const selectedDarkThemeId =
+    draft.darkThemeId && darkThemes.some((theme) => theme.id === draft.darkThemeId)
+      ? draft.darkThemeId
+      : activeThemeObj.isDark
+        ? activeThemeObj.id
+        : darkThemes[0]?.id ?? 'one-dark';
+  const selectedLightThemeId =
+    draft.lightThemeId && lightThemes.some((theme) => theme.id === draft.lightThemeId)
+      ? draft.lightThemeId
+      : !activeThemeObj.isDark
+        ? activeThemeObj.id
+        : lightThemes[0]?.id ?? 'github-light';
 
   const jsonPreview = useMemo(() => {
     const previewPayload: AppConfig = {
@@ -227,19 +242,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </select>
               </div>
               <div className="form-field">
-                <label>{t.settingsModal.appearance.theme}</label>
-                <select
-                  value={draft.themeId}
-                  onChange={(e) => applyDraft({ ...draft, themeId: e.target.value })}
-                >
-                  {allThemes.map((theme) => (
-                    <option key={theme.id} value={theme.id}>
-                      {theme.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-field">
                 <label>{t.settingsModal.appearance.fontFamily}</label>
                 <input
                   value={draft.fontFamily}
@@ -247,17 +249,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </div>
               <div className="form-field">
-                <label>{t.settingsModal.appearance.lineHeight}</label>
-                <input
-                  type="number"
-                  step={0.05}
-                  min={1}
-                  max={2}
-                  value={draft.lineHeight}
+                <label>{t.settingsModal.appearance.darkTheme}</label>
+                <select
+                  value={selectedDarkThemeId}
                   onChange={(e) =>
-                    applyDraft({ ...draft, lineHeight: Number(e.target.value) || 1.25 })
+                    applyDraft({
+                      ...draft,
+                      darkThemeId: e.target.value,
+                      themeId: e.target.value,
+                    })
                   }
-                />
+                >
+                  {darkThemes.map((theme) => (
+                    <option key={theme.id} value={theme.id}>
+                      {theme.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label>{t.settingsModal.appearance.lightTheme}</label>
+                <select
+                  value={selectedLightThemeId}
+                  onChange={(e) =>
+                    applyDraft({
+                      ...draft,
+                      lightThemeId: e.target.value,
+                      themeId: e.target.value,
+                    })
+                  }
+                >
+                  {lightThemes.map((theme) => (
+                    <option key={theme.id} value={theme.id}>
+                      {theme.name}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="form-field">
                 <label>{t.settingsModal.appearance.fontSize}</label>
@@ -290,6 +317,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               </div>
               <div className="form-field">
+                <label>{t.settingsModal.appearance.lineHeight}</label>
+                <input
+                  type="number"
+                  step={0.05}
+                  min={1}
+                  max={2}
+                  value={draft.lineHeight}
+                  onChange={(e) =>
+                    applyDraft({ ...draft, lineHeight: Number(e.target.value) || 1.25 })
+                  }
+                />
+              </div>
+              <div className="form-field">
                 <label>{t.settingsModal.appearance.scrollback}</label>
                 <input
                   type="number"
@@ -301,7 +341,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   }
                 />
               </div>
-              <div className="form-field">
+              <div className="form-field full">
                 <label>{t.settingsModal.appearance.webgl}</label>
                 <select
                   value={draft.useWebGL ? 'true' : 'false'}

@@ -10,6 +10,8 @@ export interface Translations {
     splitVertical: string;
     splitHorizontal: string;
     sshManager: string;
+    toggleLightMode: string;
+    toggleDarkMode: string;
     settings: string;
     quickBarToggle: string;
     minimize: string;
@@ -108,6 +110,8 @@ export interface Translations {
     appearance: {
       language: string;
       theme: string;
+      darkTheme: string;
+      lightTheme: string;
       fontFamily: string;
       fontSize: string;
       uiFontSize: string;
@@ -168,6 +172,8 @@ const ZH_TW: Translations = {
     splitVertical: '垂直分割窗格 (Ctrl+Shift+D)',
     splitHorizontal: '水平分割窗格 (Ctrl+Shift+E)',
     sshManager: 'SSH 連線管理員',
+    toggleLightMode: '切換為亮色主題',
+    toggleDarkMode: '切換為暗色主題',
     settings: '設定與主題',
     quickBarToggle: '開啟 / 關閉快速指令懸浮視窗',
     minimize: '最小化',
@@ -274,6 +280,8 @@ const ZH_TW: Translations = {
     appearance: {
       language: '介面語言 (Language)',
       theme: '24-bit 色彩主題',
+      darkTheme: '暗色主題 (Dark)',
+      lightTheme: '亮色主題 (Light)',
       fontFamily: '終端機字型',
       fontSize: '終端機文字尺寸 (px)',
       uiFontSize: 'UI 文字尺寸 (px)',
@@ -335,6 +343,8 @@ const EN: Translations = {
     splitVertical: 'Split Vertical (Ctrl+Shift+D)',
     splitHorizontal: 'Split Horizontal (Ctrl+Shift+E)',
     sshManager: 'SSH Connection Manager',
+    toggleLightMode: 'Switch to Light Mode',
+    toggleDarkMode: 'Switch to Dark Mode',
     settings: 'Settings & Themes',
     quickBarToggle: 'Toggle Quick Command Bar',
     minimize: 'Minimize',
@@ -441,6 +451,8 @@ const EN: Translations = {
     appearance: {
       language: 'Interface Language',
       theme: '24-bit Color Theme',
+      darkTheme: 'Dark Theme',
+      lightTheme: 'Light Theme',
       fontFamily: 'Font Family',
       fontSize: 'Terminal Font Size (px)',
       uiFontSize: 'UI Font Size (px)',

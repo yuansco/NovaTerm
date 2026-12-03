@@ -3,11 +3,13 @@ import {
   Columns,
   GripVertical,
   Minus,
+  Moon,
   Plus,
   Rows,
   Server,
   Settings,
   Square,
+  Sun,
   Terminal,
   X,
   Zap,
@@ -29,6 +31,8 @@ interface TabBarProps {
   isQuickBarOpen: boolean;
   onToggleQuickBar: () => void;
   onOpenSshManager: () => void;
+  isDark: boolean;
+  onToggleThemeMode: () => void;
   onOpenSettings: () => void;
 }
 
@@ -46,6 +50,8 @@ export const TabBar: React.FC<TabBarProps> = ({
   isQuickBarOpen,
   onToggleQuickBar,
   onOpenSshManager,
+  isDark,
+  onToggleThemeMode,
   onOpenSettings,
 }) => {
   const [editingTabId, setEditingTabId] = useState<string | null>(null);
@@ -181,6 +187,13 @@ export const TabBar: React.FC<TabBarProps> = ({
         >
           <Server size={tabIconSize} />
           <span>SSH</span>
+        </button>
+        <button
+          className="icon-btn"
+          onClick={onToggleThemeMode}
+          title={isDark ? t.tabBar.toggleLightMode : t.tabBar.toggleDarkMode}
+        >
+          {isDark ? <Sun size={actionIconSize} /> : <Moon size={actionIconSize} />}
         </button>
         <button
           className="icon-btn"

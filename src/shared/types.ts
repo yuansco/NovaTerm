@@ -164,6 +164,8 @@ export interface AppConfig {
   version: number;
   language: AppLanguage;
   themeId: string;
+  darkThemeId?: string;
+  lightThemeId?: string;
   customThemes: ThemeSchema[];
   fontFamily: string;
   fontSize: number;

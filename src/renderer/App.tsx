@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getTranslations } from '../shared/i18n';
-import { resolveTheme } from '../shared/themes';
+import { BUILTIN_THEMES, resolveTheme } from '../shared/themes';
 import { QuickCommandItem } from '../shared/types';
 import { QuickCommandBar } from './components/QuickCommandBar';
 import { SettingsModal } from './components/SettingsModal';
@@ -95,6 +95,28 @@ export const App: React.FC = () => {
     if (!config) return resolveTheme('one-dark');
     return resolveTheme(config.themeId, config.customThemes);
   }, [config]);
+
+  const handleToggleThemeMode = () => {
+    if (!config) return;
+    const allThemes = [...BUILTIN_THEMES, ...config.customThemes];
+    const darkThemes = allThemes.filter((theme) => theme.isDark);
+    const lightThemes = allThemes.filter((theme) => !theme.isDark);
+    const targetDarkId =
+      config.darkThemeId && darkThemes.some((theme) => theme.id === config.darkThemeId)
+        ? config.darkThemeId
+        : darkThemes[0]?.id ?? 'one-dark';
+    const targetLightId =
+      config.lightThemeId && lightThemes.some((theme) => theme.id === config.lightThemeId)
+        ? config.lightThemeId
+        : lightThemes[0]?.id ?? 'github-light';
+    const nextThemeId = activeTheme.isDark ? targetLightId : targetDarkId;
+    void updateConfig({
+      ...config,
+      themeId: nextThemeId,
+      darkThemeId: targetDarkId,
+      lightThemeId: targetLightId,
+    });
+  };
 
   // Apply dynamic UI theme CSS variables & custom CSS
   useEffect(() => {
@@ -253,6 +275,8 @@ export const App: React.FC = () => {
         isQuickBarOpen={isQuickBarOpen}
         onToggleQuickBar={handleToggleQuickBar}
         onOpenSshManager={() => setShowSshModal(true)}
+        isDark={activeTheme.isDark}
+        onToggleThemeMode={handleToggleThemeMode}
         onOpenSettings={() => setShowSettingsModal(true)}
       />
 
