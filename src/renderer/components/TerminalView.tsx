@@ -105,7 +105,9 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
     sessionState === 'connected'
       ? pane.sessionConfig.type === 'ssh'
         ? t.terminal.sshConnected
-        : t.terminal.local
+        : pane.sessionConfig.type === 'serial'
+          ? t.terminal.serialConnected
+          : t.terminal.local
       : sessionState === 'disconnected'
         ? t.terminal.disconnected
         : sessionState === 'error'

@@ -8,6 +8,7 @@ import {
 import { LogRecorder } from '../logging/LogRecorder';
 import { ConfigStore } from '../store/ConfigStore';
 import { LocalPtySession, TerminalSessionBackend } from './LocalPtySession';
+import { SerialSession } from './SerialSession';
 import { SshSession } from './SshSession';
 
 export interface SessionManagerCallbacks {
@@ -90,6 +91,73 @@ export class SessionManager {
       if (autoCmd) {
         this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
       }
+      return;
+    }
+
+    if (config.type === 'serial') {
+      if (!config.serialProfileId) {
+        this.callbacks.onStatus({
+          paneId,
+          status: 'error',
+          message: 'Missing Serial profile ID.',
+        });
+        return;
+      }
+
+      const profile = this.configStore.getSerialProfile(config.serialProfileId);
+      if (!profile) {
+        this.callbacks.onStatus({
+          paneId,
+          status: 'error',
+          message: `Serial profile "${config.serialProfileId}" not found.`,
+        });
+        return;
+      }
+
+      const parityChar = (profile.parity || 'none')[0].toUpperCase();
+      this.callbacks.onData({
+        paneId,
+        data: `\r\n\x1b[36m[NovaTerm] Opening serial port ${profile.path} (${profile.baudRate} ${profile.dataBits}${parityChar}${profile.stopBits})...\x1b[0m\r\n`,
+      });
+
+      const managed: ManagedSession = {
+        paneId,
+        backend: null as unknown as TerminalSessionBackend,
+        recorder,
+      };
+
+      const backend = new SerialSession({
+        profile,
+        onData: handleData,
+        onConnected: () => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onStatus({ paneId, status: 'connected' });
+          const autoCmd = config.autoCommand?.trim() || profile.autoCommand?.trim();
+          if (autoCmd) {
+            this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
+          }
+        },
+        onError: (message) => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onData({
+            paneId,
+            data: `\r\n\x1b[31m[Serial Error] ${message}\x1b[0m\r\n`,
+          });
+          this.callbacks.onStatus({ paneId, status: 'error', message });
+        },
+        onClose: () => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onData({
+            paneId,
+            data: `\r\n\x1b[33m[NovaTerm] Serial port closed.\x1b[0m\r\n`,
+          });
+          this.callbacks.onStatus({ paneId, status: 'disconnected' });
+          void this.cleanupSession(paneId, managed);
+        },
+      });
+
+      managed.backend = backend;
+      this.sessions.set(paneId, managed);
       return;
     }
 

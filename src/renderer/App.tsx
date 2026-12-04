@@ -3,6 +3,7 @@ import { getTranslations } from '../shared/i18n';
 import { BUILTIN_THEMES, resolveTheme } from '../shared/themes';
 import { QuickCommandItem } from '../shared/types';
 import { QuickCommandBar } from './components/QuickCommandBar';
+import { SerialManagerModal } from './components/SerialManagerModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SplitPaneContainer } from './components/SplitPaneContainer';
 import { SshManagerModal } from './components/SshManagerModal';
@@ -16,9 +17,11 @@ export const App: React.FC = () => {
     activeTabId,
     config,
     sshProfiles,
+    serialProfiles,
     setActiveTabId,
     addLocalTab,
     addSshTab,
+    addSerialTab,
     closeTab,
     renameTab,
     reorderTabs,
@@ -32,11 +35,14 @@ export const App: React.FC = () => {
     updateConfig,
     upsertSshProfile,
     deleteSshProfile,
+    upsertSerialProfile,
+    deleteSerialProfile,
     exportConfig,
     importConfig,
   } = useWorkspaceStore();
 
   const [showSshModal, setShowSshModal] = useState(false);
+  const [showSerialModal, setShowSerialModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const configRef = useRef(config);
   configRef.current = config;
@@ -215,6 +221,9 @@ export const App: React.FC = () => {
       } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'S') {
         e.preventDefault();
         setShowSshModal((prev) => !prev);
+      } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'L') {
+        e.preventDefault();
+        setShowSerialModal((prev) => !prev);
       } else if (e.altKey && !e.ctrlKey && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) {
         e.preventDefault();
         focusAdjacentPane(1);
@@ -275,6 +284,7 @@ export const App: React.FC = () => {
         isQuickBarOpen={isQuickBarOpen}
         onToggleQuickBar={handleToggleQuickBar}
         onOpenSshManager={() => setShowSshModal(true)}
+        onOpenSerialManager={() => setShowSerialModal(true)}
         isDark={activeTheme.isDark}
         onToggleThemeMode={handleToggleThemeMode}
         onOpenSettings={() => setShowSettingsModal(true)}
@@ -330,6 +340,17 @@ export const App: React.FC = () => {
           onSaveProfile={upsertSshProfile}
           onDeleteProfile={deleteSshProfile}
           onClose={() => setShowSshModal(false)}
+        />
+      )}
+
+      {showSerialModal && (
+        <SerialManagerModal
+          t={t}
+          profiles={serialProfiles}
+          onConnect={(profile) => addSerialTab(profile)}
+          onSaveProfile={upsertSerialProfile}
+          onDeleteProfile={deleteSerialProfile}
+          onClose={() => setShowSerialModal(false)}
         />
       )}
 

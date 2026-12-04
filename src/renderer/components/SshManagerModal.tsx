@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { FolderOpen, Play, Plus, Server, Trash2, X } from 'lucide-react';
-import { Translations } from '../../shared/i18n';
+import { formatProfileCategory, Translations } from '../../shared/i18n';
 import { SshAuthType, SshProfile } from '../../shared/types';
 
 interface SshManagerModalProps {
@@ -42,7 +42,7 @@ export const SshManagerModal: React.FC<SshManagerModalProps> = ({
   const categories = useMemo(() => {
     const set = new Set<string>();
     for (const p of profiles) {
-      set.add(p.category || t.sshModal.defaultCategory);
+      set.add(formatProfileCategory(p.category, t.sshModal.defaultCategory));
     }
     return ['__ALL__', ...Array.from(set)];
   }, [profiles, t.sshModal.defaultCategory]);
@@ -50,7 +50,9 @@ export const SshManagerModal: React.FC<SshManagerModalProps> = ({
   const filtered = useMemo(() => {
     if (selectedCategory === '__ALL__') return profiles;
     return profiles.filter(
-      (p) => (p.category || t.sshModal.defaultCategory) === selectedCategory,
+      (p) =>
+        formatProfileCategory(p.category, t.sshModal.defaultCategory) ===
+        selectedCategory,
     );
   }, [profiles, selectedCategory, t.sshModal.defaultCategory]);
 
@@ -269,7 +271,7 @@ export const SshManagerModal: React.FC<SshManagerModalProps> = ({
                           marginLeft: 6,
                         }}
                       >
-                        {profile.category || t.sshModal.defaultCategory}
+                        {formatProfileCategory(profile.category, t.sshModal.defaultCategory)}
                       </span>
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--nt-text-secondary)', marginTop: 2 }}>

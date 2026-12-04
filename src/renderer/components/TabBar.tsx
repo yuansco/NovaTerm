@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Cable,
   Columns,
   GripVertical,
   Minus,
@@ -31,6 +32,7 @@ interface TabBarProps {
   isQuickBarOpen: boolean;
   onToggleQuickBar: () => void;
   onOpenSshManager: () => void;
+  onOpenSerialManager: () => void;
   isDark: boolean;
   onToggleThemeMode: () => void;
   onOpenSettings: () => void;
@@ -50,6 +52,7 @@ export const TabBar: React.FC<TabBarProps> = ({
   isQuickBarOpen,
   onToggleQuickBar,
   onOpenSshManager,
+  onOpenSerialManager,
   isDark,
   onToggleThemeMode,
   onOpenSettings,
@@ -187,6 +190,14 @@ export const TabBar: React.FC<TabBarProps> = ({
         >
           <Server size={tabIconSize} />
           <span>SSH</span>
+        </button>
+        <button
+          className="toolbar-pill-btn"
+          onClick={onOpenSerialManager}
+          title={`${t.tabBar.serialManager} (Ctrl+Shift+L)`}
+        >
+          <Cable size={tabIconSize} />
+          <span>Serial</span>
         </button>
         <button
           className="icon-btn"

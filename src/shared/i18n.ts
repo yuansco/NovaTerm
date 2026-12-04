@@ -10,6 +10,7 @@ export interface Translations {
     splitVertical: string;
     splitHorizontal: string;
     sshManager: string;
+    serialManager: string;
     toggleLightMode: string;
     toggleDarkMode: string;
     settings: string;
@@ -34,6 +35,8 @@ export interface Translations {
     local: string;
     ssh: string;
     sshConnected: string;
+    serial: string;
+    serialConnected: string;
     disconnected: string;
     error: string;
     loggingActive: string;
@@ -69,6 +72,38 @@ export interface Translations {
     passwordHint: string;
     privateKeyPath: string;
     passphrase: string;
+    autoCommand: string;
+    autoCommandPlaceholder: string;
+    cancel: string;
+    saveProfile: string;
+    emptyList: string;
+    connect: string;
+    edit: string;
+    close: string;
+  };
+  serialModal: {
+    title: string;
+    allCategories: string;
+    defaultCategory: string;
+    newProfile: string;
+    profileName: string;
+    profileNamePlaceholder: string;
+    category: string;
+    categoryPlaceholder: string;
+    port: string;
+    portPlaceholder: string;
+    customPortOption: string;
+    refreshPorts: string;
+    noPortsDetected: string;
+    baudRate: string;
+    dataBits: string;
+    stopBits: string;
+    parity: string;
+    flowControl: string;
+    flowNone: string;
+    flowRtsCts: string;
+    flowXonXoff: string;
+    localEcho: string;
     autoCommand: string;
     autoCommandPlaceholder: string;
     cancel: string;
@@ -172,6 +207,7 @@ const ZH_TW: Translations = {
     splitVertical: '垂直分割窗格 (Ctrl+Shift+D)',
     splitHorizontal: '水平分割窗格 (Ctrl+Shift+E)',
     sshManager: 'SSH 連線管理員',
+    serialManager: 'Serial 序列埠管理員',
     toggleLightMode: '切換為亮色主題',
     toggleDarkMode: '切換為暗色主題',
     settings: '設定與主題',
@@ -196,6 +232,8 @@ const ZH_TW: Translations = {
     local: '本機',
     ssh: 'SSH',
     sshConnected: 'SSH 已連線',
+    serial: 'Serial',
+    serialConnected: 'Serial 已連線',
     disconnected: '已斷線',
     error: '連線錯誤',
     loggingActive: '持續寫入 Log 中',
@@ -236,6 +274,38 @@ const ZH_TW: Translations = {
     cancel: '取消',
     saveProfile: '儲存設定',
     emptyList: '此分類尚無 SSH 連線設定，請點擊「新增連線設定」。',
+    connect: '連線',
+    edit: '編輯',
+    close: '關閉',
+  },
+  serialModal: {
+    title: 'Serial 序列埠管理員',
+    allCategories: '全部分類',
+    defaultCategory: '預設',
+    newProfile: '新增 Serial 設定',
+    profileName: '名稱',
+    profileNamePlaceholder: '例如：EC Console (COM3)',
+    category: '分類群組',
+    categoryPlaceholder: '例如：Embedded / Debug',
+    port: '序列埠 (Port)',
+    portPlaceholder: '例如：COM3 或 /dev/ttyUSB0',
+    customPortOption: '手動輸入埠號...',
+    refreshPorts: '重新掃描',
+    noPortsDetected: '未偵測到序列埠，可手動輸入',
+    baudRate: '鮑率 (Baud Rate)',
+    dataBits: '資料位元 (Data Bits)',
+    stopBits: '停止位元 (Stop Bits)',
+    parity: '同位檢查 (Parity)',
+    flowControl: '流量控制 (Flow Control)',
+    flowNone: '無 (None)',
+    flowRtsCts: '硬體 (RTS/CTS)',
+    flowXonXoff: '軟體 (XON/XOFF)',
+    localEcho: '本機回顯 (Local Echo)',
+    autoCommand: '連線後自動執行指令（選填）',
+    autoCommandPlaceholder: '例如：help',
+    cancel: '取消',
+    saveProfile: '儲存設定',
+    emptyList: '此分類尚無 Serial 連線設定，請點擊「新增 Serial 設定」。',
     connect: '連線',
     edit: '編輯',
     close: '關閉',
@@ -343,6 +413,7 @@ const EN: Translations = {
     splitVertical: 'Split Vertical (Ctrl+Shift+D)',
     splitHorizontal: 'Split Horizontal (Ctrl+Shift+E)',
     sshManager: 'SSH Connection Manager',
+    serialManager: 'Serial Port Manager',
     toggleLightMode: 'Switch to Light Mode',
     toggleDarkMode: 'Switch to Dark Mode',
     settings: 'Settings & Themes',
@@ -367,6 +438,8 @@ const EN: Translations = {
     local: 'Local',
     ssh: 'SSH',
     sshConnected: 'SSH Connected',
+    serial: 'Serial',
+    serialConnected: 'Serial Connected',
     disconnected: 'Disconnected',
     error: 'Error',
     loggingActive: 'Continuous logging active',
@@ -407,6 +480,38 @@ const EN: Translations = {
     cancel: 'Cancel',
     saveProfile: 'Save Profile',
     emptyList: 'No SSH profiles in this category. Click "New Profile" to add one.',
+    connect: 'Connect',
+    edit: 'Edit',
+    close: 'Close',
+  },
+  serialModal: {
+    title: 'Serial Port Manager',
+    allCategories: 'All Categories',
+    defaultCategory: 'Default',
+    newProfile: 'New Serial Profile',
+    profileName: 'Profile Name',
+    profileNamePlaceholder: 'e.g. EC Console (COM3)',
+    category: 'Category',
+    categoryPlaceholder: 'e.g. Embedded / Debug',
+    port: 'Port',
+    portPlaceholder: 'e.g. COM3 or /dev/ttyUSB0',
+    customPortOption: 'Enter port manually...',
+    refreshPorts: 'Refresh Ports',
+    noPortsDetected: 'No ports detected; enter manually',
+    baudRate: 'Baud Rate',
+    dataBits: 'Data Bits',
+    stopBits: 'Stop Bits',
+    parity: 'Parity',
+    flowControl: 'Flow Control',
+    flowNone: 'None',
+    flowRtsCts: 'Hardware (RTS/CTS)',
+    flowXonXoff: 'Software (XON/XOFF)',
+    localEcho: 'Local Echo',
+    autoCommand: 'Auto-run Command on Connect (Optional)',
+    autoCommandPlaceholder: 'e.g. help',
+    cancel: 'Cancel',
+    saveProfile: 'Save Profile',
+    emptyList: 'No Serial profiles in this category. Click "New Serial Profile" to add one.',
     connect: 'Connect',
     edit: 'Edit',
     close: 'Close',
@@ -506,4 +611,15 @@ const EN: Translations = {
 
 export function getTranslations(language: AppLanguage | undefined): Translations {
   return language === 'en' ? EN : ZH_TW;
+}
+
+export function formatProfileCategory(
+  category: string | undefined,
+  defaultLabel: string,
+): string {
+  const trimmed = category?.trim();
+  if (!trimmed || trimmed === '預設' || trimmed === 'Default') {
+    return defaultLabel;
+  }
+  return trimmed;
 }

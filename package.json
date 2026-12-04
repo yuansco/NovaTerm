@@ -29,6 +29,7 @@
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "serialport": "^13.0.0",
     "ssh2": "^1.16.0",
     "uuid": "^11.1.0"
   },
@@ -61,7 +62,9 @@
       "package.json"
     ],
     "asarUnpack": [
-      "node_modules/@lydell/node-pty*/**"
+      "node_modules/@lydell/node-pty*/**",
+      "node_modules/@serialport/**",
+      "node_modules/serialport/**"
     ],
     "linux": {
       "icon": "assets/icons",

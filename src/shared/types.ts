@@ -1,12 +1,13 @@
 export type SplitDirection = 'horizontal' | 'vertical';
 
-export type SessionType = 'local' | 'ssh';
+export type SessionType = 'local' | 'ssh' | 'serial';
 
 export interface PaneSessionConfig {
   type: SessionType;
   cwd?: string;
   shell?: string;
   sshProfileId?: string;
+  serialProfileId?: string;
   autoCommand?: string;
 }
 
@@ -57,6 +58,32 @@ export interface SshProfile {
   passphrase?: string;
   autoCommand?: string;
   keepAliveIntervalMs?: number;
+}
+
+export type SerialParity = 'none' | 'even' | 'odd' | 'mark' | 'space';
+export type SerialFlowControl = 'none' | 'rtscts' | 'xonxoff';
+
+export interface SerialProfile {
+  id: string;
+  name: string;
+  category: string;
+  path: string;
+  baudRate: number;
+  dataBits: 5 | 6 | 7 | 8;
+  stopBits: 1 | 1.5 | 2;
+  parity: SerialParity;
+  flowControl: SerialFlowControl;
+  localEcho?: boolean;
+  autoCommand?: string;
+}
+
+export interface SerialPortInfo {
+  path: string;
+  manufacturer?: string;
+  friendlyName?: string;
+  serialNumber?: string;
+  vendorId?: string;
+  productId?: string;
 }
 
 export interface TerminalColors {
@@ -179,6 +206,7 @@ export interface AppConfig {
   showQuickCommandBar?: boolean;
   autoCommands: AutoCommandConfig;
   sshProfiles: SshProfile[];
+  serialProfiles?: SerialProfile[];
   /** Included during JSON export/import for full workspace backup */
   workspaceSnapshot?: WorkspaceState;
 }
@@ -256,6 +284,11 @@ export const IPC_CHANNELS = {
   SSH_LIST: 'ssh:list',
   SSH_UPSERT: 'ssh:upsert',
   SSH_DELETE: 'ssh:delete',
+
+  SERIAL_LIST: 'serial:list',
+  SERIAL_UPSERT: 'serial:upsert',
+  SERIAL_DELETE: 'serial:delete',
+  SERIAL_LIST_PORTS: 'serial:list-ports',
 
   DIALOG_PICK_KEY_FILE: 'dialog:pick-key-file',
   WINDOW_MINIMIZE: 'window:minimize',

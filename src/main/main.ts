@@ -7,10 +7,12 @@ import {
   CreateSessionPayload,
   IPC_CHANNELS,
   PaneNode,
+  SerialProfile,
   SshProfile,
   WorkspaceState,
 } from '../shared/types';
 import { LogRecorder } from './logging/LogRecorder';
+import { listAvailableSerialPorts } from './session/SerialSession';
 import { SessionManager } from './session/SessionManager';
 import { ConfigStore, createElectronSecretCipher } from './store/ConfigStore';
 import { checkForUpdates, downloadAndInstallUpdate } from './updater/updateService';
@@ -306,6 +308,22 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC_CHANNELS.SSH_DELETE, (_event, profileId: string) => {
     return configStore.deleteSshProfile(profileId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SERIAL_LIST, () => {
+    return configStore.listSerialProfiles();
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SERIAL_UPSERT, (_event, profile: SerialProfile) => {
+    return configStore.upsertSerialProfile(profile);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SERIAL_DELETE, (_event, profileId: string) => {
+    return configStore.deleteSerialProfile(profileId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.SERIAL_LIST_PORTS, async () => {
+    return listAvailableSerialPorts();
   });
 
   ipcMain.handle(IPC_CHANNELS.DIALOG_PICK_KEY_FILE, async () => {

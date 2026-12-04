@@ -12,6 +12,7 @@ import {
 import {
   AppConfig,
   PaneSessionConfig,
+  SerialProfile,
   SplitDirection,
   SshProfile,
   TabState,
@@ -30,21 +31,24 @@ export function useWorkspaceStore() {
   const [activeTabId, setActiveTabId] = useState<string>('');
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [sshProfiles, setSshProfiles] = useState<SshProfile[]>([]);
+  const [serialProfiles, setSerialProfiles] = useState<SerialProfile[]>([]);
   const saveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
     async function init() {
-      const [loadedConfig, loadedState, loadedSsh] = await Promise.all([
+      const [loadedConfig, loadedState, loadedSsh, loadedSerial] = await Promise.all([
         window.novaTerm.config.load(),
         window.novaTerm.state.load(),
         window.novaTerm.ssh.list(),
+        window.novaTerm.serial.list(),
       ]);
       if (!mounted) return;
       setConfig(loadedConfig);
       setTabs(loadedState.tabs);
       setActiveTabId(loadedState.activeTabId || loadedState.tabs[0]?.id || '');
       setSshProfiles(loadedSsh);
+      setSerialProfiles(loadedSerial);
       setIsLoaded(true);
     }
     void init();
@@ -107,6 +111,26 @@ export function useWorkspaceStore() {
       {
         type: 'ssh',
         sshProfileId: profile.id,
+        autoCommand: profile.autoCommand,
+      },
+      title,
+    );
+    const newTab: TabState = {
+      id: makeTabId(),
+      title,
+      rootPane: leaf,
+      activePaneId: leaf.id,
+    };
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(newTab.id);
+  }, []);
+
+  const addSerialTab = useCallback((profile: SerialProfile) => {
+    const title = profile.name || `${profile.path} (${profile.baudRate})`;
+    const leaf = createLeafPane(
+      {
+        type: 'serial',
+        serialProfileId: profile.id,
         autoCommand: profile.autoCommand,
       },
       title,
@@ -327,6 +351,7 @@ export function useWorkspaceStore() {
     if (seq === saveConfigSeqRef.current) {
       setConfig(saved);
       setSshProfiles(saved.sshProfiles);
+      setSerialProfiles(saved.serialProfiles ?? []);
     }
   }, []);
 
@@ -342,6 +367,18 @@ export function useWorkspaceStore() {
     setConfig((prev) => (prev ? { ...prev, sshProfiles: updated } : prev));
   }, []);
 
+  const upsertSerialProfile = useCallback(async (profile: SerialProfile) => {
+    const updated = await window.novaTerm.serial.upsert(profile);
+    setSerialProfiles(updated);
+    setConfig((prev) => (prev ? { ...prev, serialProfiles: updated } : prev));
+  }, []);
+
+  const deleteSerialProfile = useCallback(async (profileId: string) => {
+    const updated = await window.novaTerm.serial.delete(profileId);
+    setSerialProfiles(updated);
+    setConfig((prev) => (prev ? { ...prev, serialProfiles: updated } : prev));
+  }, []);
+
   const exportConfig = useCallback(async () => {
     await window.novaTerm.state.save({ tabs, activeTabId });
     return window.novaTerm.config.exportJson();
@@ -352,6 +389,7 @@ export function useWorkspaceStore() {
     if (!result) return null;
     setConfig(result.config);
     setSshProfiles(result.config.sshProfiles);
+    setSerialProfiles(result.config.serialProfiles ?? []);
     if (result.workspaceState.tabs.length > 0) {
       setTabs(result.workspaceState.tabs);
       setActiveTabId(
@@ -367,9 +405,11 @@ export function useWorkspaceStore() {
     activeTabId,
     config,
     sshProfiles,
+    serialProfiles,
     setActiveTabId,
     addLocalTab,
     addSshTab,
+    addSerialTab,
     closeTab,
     renameTab,
     reorderTabs,
@@ -383,6 +423,8 @@ export function useWorkspaceStore() {
     updateConfig,
     upsertSshProfile,
     deleteSshProfile,
+    upsertSerialProfile,
+    deleteSerialProfile,
     exportConfig,
     importConfig,
   };

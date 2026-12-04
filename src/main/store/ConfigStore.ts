@@ -3,6 +3,7 @@ import os from 'os';
 import path from 'path';
 import {
   AppConfig,
+  SerialProfile,
   SshProfile,
   WorkspaceState,
 } from '../../shared/types';
@@ -127,6 +128,7 @@ export function createDefaultConfig(_baseDir: string): AppConfig {
       delayMs: 350,
     },
     sshProfiles: [],
+    serialProfiles: [],
   };
 }
 
@@ -186,6 +188,7 @@ export class ConfigStore {
           ? parsed.quickCommands
           : defaults.quickCommands,
         sshProfiles: Array.isArray(parsed.sshProfiles) ? parsed.sshProfiles : [],
+        serialProfiles: Array.isArray(parsed.serialProfiles) ? parsed.serialProfiles : [],
       };
     } catch (err) {
       console.error('[ConfigStore] Failed to parse config.json, using defaults:', err);
@@ -228,6 +231,7 @@ export class ConfigStore {
     this.config = {
       ...nextConfig,
       sshProfiles: sanitizedProfiles,
+      serialProfiles: nextConfig.serialProfiles ?? this.config.serialProfiles ?? [],
     };
     this.writeJson(this.configPath, this.config);
     return this.config;
@@ -306,6 +310,35 @@ export class ConfigStore {
     return copy;
   }
 
+  public listSerialProfiles(): SerialProfile[] {
+    return [...(this.config.serialProfiles ?? [])];
+  }
+
+  public upsertSerialProfile(profile: SerialProfile): SerialProfile[] {
+    const current = this.config.serialProfiles ?? [];
+    const others = current.filter((p) => p.id !== profile.id);
+    this.config = {
+      ...this.config,
+      serialProfiles: [...others, { ...profile }],
+    };
+    this.writeJson(this.configPath, this.config);
+    return this.listSerialProfiles();
+  }
+
+  public deleteSerialProfile(profileId: string): SerialProfile[] {
+    const current = this.config.serialProfiles ?? [];
+    this.config = {
+      ...this.config,
+      serialProfiles: current.filter((p) => p.id !== profileId),
+    };
+    this.writeJson(this.configPath, this.config);
+    return this.listSerialProfiles();
+  }
+
+  public getSerialProfile(profileId: string): SerialProfile | undefined {
+    return (this.config.serialProfiles ?? []).find((p) => p.id === profileId);
+  }
+
   public exportConfigJson(): string {
     const exportPayload: AppConfig = {
       ...this.config,
@@ -348,6 +381,9 @@ export class ConfigStore {
       sshProfiles: Array.isArray(restConfig.sshProfiles)
         ? restConfig.sshProfiles
         : this.config.sshProfiles,
+      serialProfiles: Array.isArray(restConfig.serialProfiles)
+        ? restConfig.serialProfiles
+        : (this.config.serialProfiles ?? []),
     };
 
     this.saveConfig(mergedConfig);

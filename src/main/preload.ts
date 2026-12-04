@@ -3,6 +3,8 @@ import {
   AppConfig,
   CreateSessionPayload,
   IPC_CHANNELS,
+  SerialPortInfo,
+  SerialProfile,
   SessionCwdEvent,
   SessionDataEvent,
   SessionStatusEvent,
@@ -45,6 +47,12 @@ export interface NovaTermApi {
     list(): Promise<SshProfile[]>;
     upsert(profile: SshProfile): Promise<SshProfile[]>;
     delete(profileId: string): Promise<SshProfile[]>;
+  };
+  serial: {
+    list(): Promise<SerialProfile[]>;
+    upsert(profile: SerialProfile): Promise<SerialProfile[]>;
+    delete(profileId: string): Promise<SerialProfile[]>;
+    listPorts(): Promise<SerialPortInfo[]>;
   };
   dialog: {
     pickKeyFile(): Promise<string | null>;
@@ -151,6 +159,12 @@ const api: NovaTermApi = {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.SSH_LIST),
     upsert: (profile) => ipcRenderer.invoke(IPC_CHANNELS.SSH_UPSERT, profile),
     delete: (profileId) => ipcRenderer.invoke(IPC_CHANNELS.SSH_DELETE, profileId),
+  },
+  serial: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.SERIAL_LIST),
+    upsert: (profile) => ipcRenderer.invoke(IPC_CHANNELS.SERIAL_UPSERT, profile),
+    delete: (profileId) => ipcRenderer.invoke(IPC_CHANNELS.SERIAL_DELETE, profileId),
+    listPorts: () => ipcRenderer.invoke(IPC_CHANNELS.SERIAL_LIST_PORTS),
   },
   dialog: {
     pickKeyFile: () => ipcRenderer.invoke(IPC_CHANNELS.DIALOG_PICK_KEY_FILE),
