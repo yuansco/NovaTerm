@@ -203,6 +203,10 @@ export const App: React.FC = () => {
   // Global keyboard shortcuts for tabs, splits, pane focus, and resizing
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.dataset?.shortcutRecorder === 'true') {
+        return;
+      }
       if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'T') {
         e.preventDefault();
         addLocalTab();

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { getTranslations } from '../../shared/i18n';
+import { captureShortcutFromKeyEvent } from '../../shared/keybindings';
 import { BUILTIN_THEMES, resolveTheme } from '../../shared/themes';
 import {
   AppConfig,
@@ -57,6 +58,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [isUpdating, setIsUpdating] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [updateSuccessMsg, setUpdateSuccessMsg] = useState<string | null>(null);
+  const [recordingMacroId, setRecordingMacroId] = useState<string | null>(null);
 
   useEffect(() => {
     const cleanup = window.novaTerm.updater.onProgress((p: UpdateProgressEvent) => {
@@ -372,7 +374,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={macro.id}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '130px 100px 1fr auto auto',
+                    gridTemplateColumns: '130px 130px 1fr auto auto',
                     gap: 8,
                     alignItems: 'center',
                     padding: 8,
@@ -387,9 +389,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     placeholder={t.settingsModal.macros.namePlaceholder}
                   />
                   <input
-                    value={macro.shortcut}
-                    onChange={(e) => updateMacro(macro.id, { shortcut: e.target.value })}
-                    placeholder={t.settingsModal.macros.shortcutPlaceholder}
+                    readOnly
+                    data-shortcut-recorder="true"
+                    value={recordingMacroId === macro.id ? '' : macro.shortcut}
+                    placeholder={
+                      recordingMacroId === macro.id
+                        ? t.settingsModal.macros.recordingPlaceholder
+                        : t.settingsModal.macros.shortcutPlaceholder
+                    }
+                    onFocus={() => setRecordingMacroId(macro.id)}
+                    onBlur={() =>
+                      setRecordingMacroId((prev) => (prev === macro.id ? null : prev))
+                    }
+                    onKeyDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const result = captureShortcutFromKeyEvent(e);
+                      if (result.action === 'cancel') {
+                        e.currentTarget.blur();
+                        return;
+                      }
+                      if (result.action === 'set') {
+                        updateMacro(macro.id, { shortcut: result.shortcut });
+                        e.currentTarget.blur();
+                      }
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      textAlign: 'center',
+                      borderColor:
+                        recordingMacroId === macro.id ? 'var(--nt-accent)' : undefined,
+                      boxShadow:
+                        recordingMacroId === macro.id
+                          ? '0 0 0 1px var(--nt-accent)'
+                          : undefined,
+                    }}
                   />
                   <input
                     value={macro.command}

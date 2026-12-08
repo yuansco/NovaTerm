@@ -6,6 +6,7 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { X } from 'lucide-react';
 import { Translations } from '../../shared/i18n';
+import { formatKeyCombo } from '../../shared/keybindings';
 import {
   AppConfig,
   KeyMacro,
@@ -41,22 +42,6 @@ function extractFullTerminalBuffer(term: Terminal): string {
     lines.pop();
   }
   return lines.join('\n');
-}
-
-function formatKeyCombo(e: KeyboardEvent): string {
-  const parts: string[] = [];
-  if (e.ctrlKey) parts.push('Ctrl');
-  if (e.altKey) parts.push('Alt');
-  if (e.shiftKey) parts.push('Shift');
-
-  let key = e.key;
-  if (key.length === 1) {
-    key = key.toUpperCase();
-  }
-  if (!['Control', 'Alt', 'Shift', 'Meta'].includes(key)) {
-    parts.push(key);
-  }
-  return parts.join('+');
 }
 
 interface CachedTerminal {

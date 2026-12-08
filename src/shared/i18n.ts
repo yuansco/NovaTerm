@@ -161,6 +161,7 @@ export interface Translations {
       addMacro: string;
       namePlaceholder: string;
       shortcutPlaceholder: string;
+      recordingPlaceholder: string;
       commandPlaceholder: string;
       appendNewline: string;
     };
@@ -366,6 +367,7 @@ const ZH_TW: Translations = {
       addMacro: '新增快捷指令',
       namePlaceholder: '名稱',
       shortcutPlaceholder: 'F1',
+      recordingPlaceholder: '請按下按鍵...',
       commandPlaceholder: 'cd ~/project;python -m venv venv',
       appendNewline: '自動換行',
     },
@@ -572,6 +574,7 @@ const EN: Translations = {
       addMacro: 'Add Macro',
       namePlaceholder: 'Name',
       shortcutPlaceholder: 'F1',
+      recordingPlaceholder: 'Press keys...',
       commandPlaceholder: 'cd ~/project;python -m venv venv',
       appendNewline: 'Auto Enter',
     },
