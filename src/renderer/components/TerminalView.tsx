@@ -122,7 +122,14 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
     try {
       const text = await navigator.clipboard.readText();
       if (text) {
-        window.novaTerm.session.write(pane.id, text);
+        if (termRef.current) {
+          termRef.current.paste(text);
+        } else {
+          window.novaTerm.session.write(
+            pane.id,
+            text.replace(/\r\n/g, '\r').replace(/\n/g, '\r'),
+          );
+        }
       }
     } catch (err) {
       console.error('Clipboard paste failed:', err);
