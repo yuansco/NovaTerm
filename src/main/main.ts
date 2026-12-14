@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, shell } from 'electron';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -116,6 +116,37 @@ function createWindow(): void {
         { role: 'copy', enabled: params.editFlags.canCopy },
       ]);
       copyMenu.popup({ window: mainWindow });
+    }
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        void shell.openExternal(url);
+      }
+    } catch {
+      // Ignore malformed URLs
+    }
+    return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
+    const allowedDevOrigin = process.env.VITE_DEV_SERVER_URL
+      ? new URL(process.env.VITE_DEV_SERVER_URL).origin
+      : 'http://localhost:5173';
+    try {
+      const parsed = new URL(targetUrl);
+      const isAllowedFile = parsed.protocol === 'file:';
+      const isAllowedDev = parsed.origin === allowedDevOrigin;
+      if (!isAllowedFile && !isAllowedDev) {
+        event.preventDefault();
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          void shell.openExternal(targetUrl);
+        }
+      }
+    } catch {
+      event.preventDefault();
     }
   });
 
