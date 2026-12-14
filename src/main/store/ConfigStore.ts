@@ -56,8 +56,13 @@ export function createElectronSecretCipher(safeStorage: {
     },
     decrypt: (encoded: string) => {
       if (encoded.startsWith('enc:')) {
-        const buf = Buffer.from(encoded.slice(4), 'base64');
-        return safeStorage.decryptString(buf);
+        try {
+          const buf = Buffer.from(encoded.slice(4), 'base64');
+          return safeStorage.decryptString(buf);
+        } catch (err) {
+          console.warn('[ConfigStore] Failed to decrypt stored secret with safeStorage:', err);
+          return '';
+        }
       }
       return fallback.decrypt(encoded);
     },

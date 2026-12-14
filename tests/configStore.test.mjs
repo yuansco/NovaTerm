@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { ConfigStore } from '../dist/main/store/ConfigStore.js';
+import { ConfigStore, createElectronSecretCipher } from '../dist/main/store/ConfigStore.js';
 
 test('ConfigStore persists SSH credentials securely and exports/imports full JSON config', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novaterm-cfg-test-'));
@@ -52,4 +52,16 @@ test('ConfigStore persists SSH credentials securely and exports/imports full JSO
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('createElectronSecretCipher returns empty string when safeStorage decryption fails', () => {
+  const cipher = createElectronSecretCipher({
+    isEncryptionAvailable: () => true,
+    encryptString: (text) => Buffer.from(text, 'utf8'),
+    decryptString: () => {
+      throw new Error('Decryption failed on another machine');
+    },
+  });
+
+  assert.equal(cipher.decrypt('enc:YWJj'), '');
 });
