@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
-import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, RotateCw, Search, X } from 'lucide-react';
 import { Translations } from '../../shared/i18n';
 import { formatKeyCombo } from '../../shared/keybindings';
 import {
@@ -458,6 +458,32 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
           <span>{statusLabel}</span>
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {(sessionState === 'disconnected' || sessionState === 'error') && (
+            <button
+              className="icon-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                const term = termRef.current;
+                if (!term) return;
+                const cached = terminalCache.get(pane.id);
+                if (cached) {
+                  cached.sessionState = 'idle';
+                }
+                setSessionState('idle');
+                void window.novaTerm.session.create({
+                  paneId: pane.id,
+                  cols: term.cols,
+                  rows: term.rows,
+                  config: pane.sessionConfig,
+                });
+                term.focus();
+              }}
+              title={t.terminal.reconnect}
+              style={{ padding: 2 }}
+            >
+              <RotateCw size={Math.max(11, Math.round((config.fontSize || 14) * 0.72))} />
+            </button>
+          )}
           <button
             className={`icon-btn ${showSearch ? 'active' : ''}`}
             onClick={(e) => {

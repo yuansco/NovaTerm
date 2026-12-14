@@ -46,6 +46,7 @@ export interface Translations {
     searchPrev: string;
     searchNext: string;
     closeSearch: string;
+    reconnect: string;
   };
   contextMenu: {
     copySelection: string;
@@ -249,6 +250,7 @@ const ZH_TW: Translations = {
     searchPrev: '上一個 (Shift+Enter)',
     searchNext: '下一個 (Enter)',
     closeSearch: '關閉搜尋 (Esc)',
+    reconnect: '重新連線',
   },
   contextMenu: {
     copySelection: '複製選取文字',
@@ -461,6 +463,7 @@ const EN: Translations = {
     searchPrev: 'Previous (Shift+Enter)',
     searchNext: 'Next (Enter)',
     closeSearch: 'Close Search (Esc)',
+    reconnect: 'Reconnect',
   },
   contextMenu: {
     copySelection: 'Copy Selection',
