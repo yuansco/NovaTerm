@@ -23,6 +23,29 @@ function countNewlines(text: string): number {
   return count;
 }
 
+function countFileNewlines(filePath: string): number {
+  const CHUNK_SIZE = 65536;
+  const buffer = Buffer.allocUnsafe(CHUNK_SIZE);
+  let count = 0;
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    let bytesRead: number;
+    while ((bytesRead = fs.readSync(fd, buffer, 0, CHUNK_SIZE, null)) > 0) {
+      for (let i = 0; i < bytesRead; i++) {
+        if (buffer[i] === 10) {
+          count++;
+        }
+      }
+    }
+  } finally {
+    if (fd !== null) {
+      fs.closeSync(fd);
+    }
+  }
+  return count;
+}
+
 export class LogRecorder {
   private readonly sessionId: string;
   private readonly baseFilePath: string;
@@ -66,8 +89,7 @@ export class LogRecorder {
     if (fs.existsSync(this.baseFilePath)) {
       const stat = fs.statSync(this.baseFilePath);
       this.currentBytes = stat.size;
-      // Approximate initial line count without loading huge files into RAM
-      this.currentLines = 0;
+      this.currentLines = countFileNewlines(this.baseFilePath);
     }
     this.openStream();
   }

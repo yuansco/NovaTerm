@@ -48,3 +48,30 @@ test('LogRecorder rotates log files by maxLines and retains maxRotatedFiles', as
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('LogRecorder initializes line count from existing log file on start', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'novaterm-log-existing-'));
+  const logFile = path.join(tmpDir, 'existing.log');
+
+  try {
+    fs.writeFileSync(logFile, Array.from({ length: 95 }, (_, i) => `old-${i}`).join('\n') + '\n', 'utf8');
+    const recorder = new LogRecorder(
+      'existing-pane',
+      {
+        enabled: true,
+        maxFileSizeMB: 10,
+        maxLines: 100,
+        maxRotatedFiles: 2,
+        stripAnsi: true,
+        logDirectory: tmpDir,
+      },
+      logFile,
+    );
+
+    recorder.start();
+    assert.equal(recorder.getStats().lines, 95);
+    await recorder.stop();
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
