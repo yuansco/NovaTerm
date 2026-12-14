@@ -288,12 +288,14 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.STATE_SAVE, (_event, state: WorkspaceState) => {
+    const existing = configStore.getWorkspaceState();
     const updatedTabs = state.tabs.map((tab) => ({
       ...tab,
       rootPane: refreshWorkspaceCwds(tab.rootPane, sessionManager),
     }));
     configStore.saveWorkspaceState({
       ...state,
+      windowBounds: state.windowBounds ?? existing.windowBounds,
       tabs: updatedTabs,
     });
   });
