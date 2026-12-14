@@ -47,6 +47,7 @@ export interface Translations {
     searchNext: string;
     closeSearch: string;
     reconnect: string;
+    confirmCloseRemote: string;
   };
   contextMenu: {
     copySelection: string;
@@ -251,6 +252,7 @@ const ZH_TW: Translations = {
     searchNext: '下一個 (Enter)',
     closeSearch: '關閉搜尋 (Esc)',
     reconnect: '重新連線',
+    confirmCloseRemote: '此窗格／分頁包含 SSH 或 Serial 連線，確定要關閉嗎？',
   },
   contextMenu: {
     copySelection: '複製選取文字',
@@ -464,6 +466,7 @@ const EN: Translations = {
     searchNext: 'Next (Enter)',
     closeSearch: 'Close Search (Esc)',
     reconnect: 'Reconnect',
+    confirmCloseRemote: 'This pane or tab has an active SSH or Serial session. Close it?',
   },
   contextMenu: {
     copySelection: 'Copy Selection',

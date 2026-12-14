@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getTranslations } from '../../shared/i18n';
 import {
   closePane as closePaneInTree,
   createLeafPane,
@@ -146,8 +147,28 @@ export function useWorkspaceStore() {
     setActiveTabId(newTab.id);
   }, []);
 
+  const configRef = useRef<AppConfig | null>(config);
+  configRef.current = config;
+
+  const confirmCloseIfRemote = useCallback((hasRemote: boolean): boolean => {
+    if (!hasRemote) return true;
+    const t = getTranslations(configRef.current?.language);
+    return window.confirm(t.terminal.confirmCloseRemote);
+  }, []);
+
   const closeTab = useCallback(
     (tabId: string) => {
+      const targetTab = tabsRef.current.find((t) => t.id === tabId);
+      const hasRemote = Boolean(
+        targetTab &&
+          getAllLeafPanes(targetTab.rootPane).some(
+            (leaf) => leaf.sessionConfig.type === 'ssh' || leaf.sessionConfig.type === 'serial',
+          ),
+      );
+      if (!confirmCloseIfRemote(hasRemote)) {
+        return;
+      }
+
       setTabs((prev) => {
         const target = prev.find((t) => t.id === tabId);
         if (target) {
@@ -258,6 +279,14 @@ export function useWorkspaceStore() {
 
   const closePane = useCallback(
     (tabId: string, paneId: string) => {
+      const targetTab = tabsRef.current.find((t) => t.id === tabId);
+      const targetLeaf = targetTab ? findLeafPane(targetTab.rootPane, paneId) : null;
+      const isRemote =
+        targetLeaf?.sessionConfig.type === 'ssh' || targetLeaf?.sessionConfig.type === 'serial';
+      if (!confirmCloseIfRemote(Boolean(isRemote))) {
+        return;
+      }
+
       disposeTerminalInstance(paneId);
       void window.novaTerm.session.close(paneId);
       setTabs((prev) => {
