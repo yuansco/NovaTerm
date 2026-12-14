@@ -34,12 +34,12 @@ export class SessionManager {
     this.callbacks = callbacks;
   }
 
-  public createSession(payload: CreateSessionPayload): void {
+  public async createSession(payload: CreateSessionPayload): Promise<void> {
     const { paneId, cols, rows, config } = payload;
 
     // Close existing session for this paneId if recreated
     if (this.sessions.has(paneId)) {
-      void this.closeSession(paneId);
+      await this.closeSession(paneId);
     }
 
     const appConfig = this.configStore.getConfig();
@@ -57,32 +57,49 @@ export class SessionManager {
       this.callbacks.onData({ paneId, data });
     };
 
+    const failCreation = async (message: string) => {
+      if (recorder) {
+        await recorder.stop();
+      }
+      this.callbacks.onStatus({
+        paneId,
+        status: 'error',
+        message,
+      });
+    };
+
     if (config.type === 'local') {
       const managed: ManagedSession = {
         paneId,
         backend: null as unknown as TerminalSessionBackend,
         recorder,
       };
-      const backend = new LocalPtySession({
-        cwd: config.cwd,
-        shell: config.shell,
-        cols,
-        rows,
-        onData: handleData,
-        onExit: (exitCode) => {
-          if (this.sessions.get(paneId) !== managed) {
-            return;
-          }
-          this.callbacks.onStatus({
-            paneId,
-            status: 'disconnected',
-            exitCode,
-          });
-          void this.cleanupSession(paneId, managed);
-        },
-      });
+      try {
+        const backend = new LocalPtySession({
+          cwd: config.cwd,
+          shell: config.shell,
+          cols,
+          rows,
+          onData: handleData,
+          onExit: (exitCode) => {
+            if (this.sessions.get(paneId) !== managed) {
+              return;
+            }
+            this.callbacks.onStatus({
+              paneId,
+              status: 'disconnected',
+              exitCode,
+            });
+            void this.cleanupSession(paneId, managed);
+          },
+        });
+        managed.backend = backend;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        await failCreation(`Failed to start local shell: ${msg}`);
+        return;
+      }
 
-      managed.backend = backend;
       this.sessions.set(paneId, managed);
       this.callbacks.onStatus({ paneId, status: 'connected' });
 
@@ -96,21 +113,13 @@ export class SessionManager {
 
     if (config.type === 'serial') {
       if (!config.serialProfileId) {
-        this.callbacks.onStatus({
-          paneId,
-          status: 'error',
-          message: 'Missing Serial profile ID.',
-        });
+        await failCreation('Missing Serial profile ID.');
         return;
       }
 
       const profile = this.configStore.getSerialProfile(config.serialProfileId);
       if (!profile) {
-        this.callbacks.onStatus({
-          paneId,
-          status: 'error',
-          message: `Serial profile "${config.serialProfileId}" not found.`,
-        });
+        await failCreation(`Serial profile "${config.serialProfileId}" not found.`);
         return;
       }
 
@@ -126,58 +135,56 @@ export class SessionManager {
         recorder,
       };
 
-      const backend = new SerialSession({
-        profile,
-        onData: handleData,
-        onConnected: () => {
-          if (this.sessions.get(paneId) !== managed) return;
-          this.callbacks.onStatus({ paneId, status: 'connected' });
-          const autoCmd = config.autoCommand?.trim() || profile.autoCommand?.trim();
-          if (autoCmd) {
-            this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
-          }
-        },
-        onError: (message) => {
-          if (this.sessions.get(paneId) !== managed) return;
-          this.callbacks.onData({
-            paneId,
-            data: `\r\n\x1b[31m[Serial Error] ${message}\x1b[0m\r\n`,
-          });
-          this.callbacks.onStatus({ paneId, status: 'error', message });
-        },
-        onClose: () => {
-          if (this.sessions.get(paneId) !== managed) return;
-          this.callbacks.onData({
-            paneId,
-            data: `\r\n\x1b[33m[NovaTerm] Serial port closed.\x1b[0m\r\n`,
-          });
-          this.callbacks.onStatus({ paneId, status: 'disconnected' });
-          void this.cleanupSession(paneId, managed);
-        },
-      });
+      try {
+        const backend = new SerialSession({
+          profile,
+          onData: handleData,
+          onConnected: () => {
+            if (this.sessions.get(paneId) !== managed) return;
+            this.callbacks.onStatus({ paneId, status: 'connected' });
+            const autoCmd = config.autoCommand?.trim() || profile.autoCommand?.trim();
+            if (autoCmd) {
+              this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
+            }
+          },
+          onError: (message) => {
+            if (this.sessions.get(paneId) !== managed) return;
+            this.callbacks.onData({
+              paneId,
+              data: `\r\n\x1b[31m[Serial Error] ${message}\x1b[0m\r\n`,
+            });
+            this.callbacks.onStatus({ paneId, status: 'error', message });
+          },
+          onClose: () => {
+            if (this.sessions.get(paneId) !== managed) return;
+            this.callbacks.onData({
+              paneId,
+              data: `\r\n\x1b[33m[NovaTerm] Serial port closed.\x1b[0m\r\n`,
+            });
+            this.callbacks.onStatus({ paneId, status: 'disconnected' });
+            void this.cleanupSession(paneId, managed);
+          },
+        });
+        managed.backend = backend;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        await failCreation(`Failed to open serial port: ${msg}`);
+        return;
+      }
 
-      managed.backend = backend;
       this.sessions.set(paneId, managed);
       return;
     }
 
     // SSH Session
     if (!config.sshProfileId) {
-      this.callbacks.onStatus({
-        paneId,
-        status: 'error',
-        message: 'Missing SSH profile ID.',
-      });
+      await failCreation('Missing SSH profile ID.');
       return;
     }
 
     const profile = this.configStore.getDecryptedSshProfile(config.sshProfileId);
     if (!profile) {
-      this.callbacks.onStatus({
-        paneId,
-        status: 'error',
-        message: `SSH profile "${config.sshProfileId}" not found.`,
-      });
+      await failCreation(`SSH profile "${config.sshProfileId}" not found.`);
       return;
     }
 
@@ -192,42 +199,48 @@ export class SessionManager {
       recorder,
     };
 
-    const backend = new SshSession({
-      profile,
-      cols,
-      rows,
-      onData: handleData,
-      onConnected: () => {
-        if (this.sessions.get(paneId) !== managed) return;
-        this.callbacks.onStatus({ paneId, status: 'connected' });
-        const autoCmd =
-          config.autoCommand?.trim() ||
-          profile.autoCommand?.trim() ||
-          appConfig.autoCommands.onNewSshTab.trim();
-        if (autoCmd) {
-          this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
-        }
-      },
-      onError: (message) => {
-        if (this.sessions.get(paneId) !== managed) return;
-        this.callbacks.onData({
-          paneId,
-          data: `\r\n\x1b[31m[SSH Error] ${message}\x1b[0m\r\n`,
-        });
-        this.callbacks.onStatus({ paneId, status: 'error', message });
-      },
-      onClose: () => {
-        if (this.sessions.get(paneId) !== managed) return;
-        this.callbacks.onData({
-          paneId,
-          data: `\r\n\x1b[33m[NovaTerm] SSH connection closed.\x1b[0m\r\n`,
-        });
-        this.callbacks.onStatus({ paneId, status: 'disconnected' });
-        void this.cleanupSession(paneId, managed);
-      },
-    });
+    try {
+      const backend = new SshSession({
+        profile,
+        cols,
+        rows,
+        onData: handleData,
+        onConnected: () => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onStatus({ paneId, status: 'connected' });
+          const autoCmd =
+            config.autoCommand?.trim() ||
+            profile.autoCommand?.trim() ||
+            appConfig.autoCommands.onNewSshTab.trim();
+          if (autoCmd) {
+            this.scheduleAutoCommand(managed, autoCmd, appConfig.autoCommands.delayMs);
+          }
+        },
+        onError: (message) => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onData({
+            paneId,
+            data: `\r\n\x1b[31m[SSH Error] ${message}\x1b[0m\r\n`,
+          });
+          this.callbacks.onStatus({ paneId, status: 'error', message });
+        },
+        onClose: () => {
+          if (this.sessions.get(paneId) !== managed) return;
+          this.callbacks.onData({
+            paneId,
+            data: `\r\n\x1b[33m[NovaTerm] SSH connection closed.\x1b[0m\r\n`,
+          });
+          this.callbacks.onStatus({ paneId, status: 'disconnected' });
+          void this.cleanupSession(paneId, managed);
+        },
+      });
+      managed.backend = backend;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      await failCreation(`Failed to create SSH session: ${msg}`);
+      return;
+    }
 
-    managed.backend = backend;
     this.sessions.set(paneId, managed);
   }
 

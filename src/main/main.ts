@@ -169,7 +169,7 @@ function registerIpcHandlers(): void {
   ipcMain.handle(
     IPC_CHANNELS.SESSION_CREATE,
     (_event, payload: CreateSessionPayload) => {
-      sessionManager.createSession(payload);
+      return sessionManager.createSession(payload);
     },
   );
 
