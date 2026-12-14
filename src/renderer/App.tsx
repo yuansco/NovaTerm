@@ -46,6 +46,12 @@ export const App: React.FC = () => {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const configRef = useRef(config);
   configRef.current = config;
+  const tabsRef = useRef(tabs);
+  tabsRef.current = tabs;
+  const activeTabIdRef = useRef(activeTabId);
+  activeTabIdRef.current = activeTabId;
+  const isModalOpenRef = useRef(false);
+  isModalOpenRef.current = showSshModal || showSerialModal || showSettingsModal;
   const uiFontSize = config?.uiFontSize ?? config?.fontSize ?? 14;
 
   const isQuickBarOpen = config?.showQuickCommandBar ?? true;
@@ -207,27 +213,39 @@ export const App: React.FC = () => {
       if (target?.dataset?.shortcutRecorder === 'true') {
         return;
       }
+      if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'S') {
+        e.preventDefault();
+        setShowSerialModal(false);
+        setShowSettingsModal(false);
+        setShowSshModal((prev) => !prev);
+        return;
+      }
+      if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'L') {
+        e.preventDefault();
+        setShowSshModal(false);
+        setShowSettingsModal(false);
+        setShowSerialModal((prev) => !prev);
+        return;
+      }
+      if (isModalOpenRef.current) {
+        return;
+      }
+
       if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'T') {
         e.preventDefault();
         addLocalTab();
       } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'D') {
         e.preventDefault();
-        splitActivePane('vertical');
+        void splitActivePane('vertical');
       } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'E') {
         e.preventDefault();
-        splitActivePane('horizontal');
+        void splitActivePane('horizontal');
       } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'W') {
         e.preventDefault();
-        const activeTab = tabs.find((t) => t.id === activeTabId);
+        const activeTab = tabsRef.current.find((t) => t.id === activeTabIdRef.current);
         if (activeTab) {
           closePane(activeTab.id, activeTab.activePaneId);
         }
-      } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'S') {
-        e.preventDefault();
-        setShowSshModal((prev) => !prev);
-      } else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'L') {
-        e.preventDefault();
-        setShowSerialModal((prev) => !prev);
       } else if (e.altKey && !e.ctrlKey && (e.key === 'ArrowRight' || e.key === 'ArrowDown')) {
         e.preventDefault();
         focusAdjacentPane(1);
@@ -252,8 +270,6 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [
-    tabs,
-    activeTabId,
     addLocalTab,
     splitActivePane,
     closePane,
