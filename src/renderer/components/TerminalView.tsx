@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { Translations } from '../../shared/i18n';
 import { formatKeyCombo } from '../../shared/keybindings';
 import {
@@ -47,6 +47,7 @@ function extractFullTerminalBuffer(term: Terminal): string {
 interface CachedTerminal {
   term: Terminal;
   fitAddon: FitAddon;
+  searchAddon: SearchAddon;
   webglAddon?: WebglAddon | null;
   wrapperEl: HTMLDivElement;
   sessionState: 'idle' | 'connected' | 'disconnected' | 'error';
@@ -78,10 +79,14 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const termRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
+  const searchAddonRef = useRef<SearchAddon | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const macrosRef = useRef<KeyMacro[]>(config.macros);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(
     null,
   );
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [sessionState, setSessionState] = useState<'idle' | 'connected' | 'disconnected' | 'error'>(
     () => terminalCache.get(pane.id)?.sessionState ?? 'idle',
   );
@@ -227,6 +232,15 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
           void handlePaste();
           return false;
         }
+        if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'F') {
+          e.preventDefault();
+          setShowSearch(true);
+          requestAnimationFrame(() => {
+            searchInputRef.current?.focus();
+            searchInputRef.current?.select();
+          });
+          return false;
+        }
 
         const combo = formatKeyCombo(e);
         const matchedMacro = macrosRef.current.find(
@@ -246,6 +260,7 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
       const newCached: CachedTerminal = {
         term,
         fitAddon,
+        searchAddon,
         webglAddon: initialWebglAddon,
         wrapperEl,
         sessionState: 'idle',
@@ -308,6 +323,7 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
 
     termRef.current = cached.term;
     fitAddonRef.current = cached.fitAddon;
+    searchAddonRef.current = cached.searchAddon;
     cached.onStatusChange = setSessionState;
     setSessionState(cached.sessionState);
 
@@ -351,6 +367,7 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
       }
       termRef.current = null;
       fitAddonRef.current = null;
+      searchAddonRef.current = null;
     };
     // Intentionally mount/reattach session per pane.id
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -440,18 +457,107 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
           <span>•</span>
           <span>{statusLabel}</span>
         </span>
-        <button
-          className="icon-btn danger"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClosePane();
-          }}
-          title={t.terminal.closePane}
-          style={{ padding: 2 }}
-        >
-          <X size={Math.max(11, Math.round((config.fontSize || 14) * 0.75))} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <button
+            className={`icon-btn ${showSearch ? 'active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowSearch((prev) => {
+                const next = !prev;
+                if (next) {
+                  requestAnimationFrame(() => {
+                    searchInputRef.current?.focus();
+                    searchInputRef.current?.select();
+                  });
+                } else {
+                  termRef.current?.focus();
+                }
+                return next;
+              });
+            }}
+            title={t.terminal.search}
+            style={{ padding: 2 }}
+          >
+            <Search size={Math.max(11, Math.round((config.fontSize || 14) * 0.72))} />
+          </button>
+          <button
+            className="icon-btn danger"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClosePane();
+            }}
+            title={t.terminal.closePane}
+            style={{ padding: 2 }}
+          >
+            <X size={Math.max(11, Math.round((config.fontSize || 14) * 0.75))} />
+          </button>
+        </div>
       </div>
+
+      {showSearch && (
+        <div
+          className="terminal-search-bar"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <input
+            ref={searchInputRef}
+            className="terminal-search-input"
+            value={searchQuery}
+            placeholder={t.terminal.searchPlaceholder}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchQuery(val);
+              if (val) {
+                searchAddonRef.current?.findNext(val);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (searchQuery) {
+                  if (e.shiftKey) {
+                    searchAddonRef.current?.findPrevious(searchQuery);
+                  } else {
+                    searchAddonRef.current?.findNext(searchQuery);
+                  }
+                }
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                setShowSearch(false);
+                termRef.current?.focus();
+              }
+            }}
+          />
+          <button
+            className="icon-btn"
+            title={t.terminal.searchPrev}
+            onClick={() => {
+              if (searchQuery) searchAddonRef.current?.findPrevious(searchQuery);
+            }}
+          >
+            <ChevronUp size={14} />
+          </button>
+          <button
+            className="icon-btn"
+            title={t.terminal.searchNext}
+            onClick={() => {
+              if (searchQuery) searchAddonRef.current?.findNext(searchQuery);
+            }}
+          >
+            <ChevronDown size={14} />
+          </button>
+          <button
+            className="icon-btn"
+            title={t.terminal.closeSearch}
+            onClick={() => {
+              setShowSearch(false);
+              termRef.current?.focus();
+            }}
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       <div ref={hostRef} className="terminal-xterm-host" />
 

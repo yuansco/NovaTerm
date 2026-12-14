@@ -41,6 +41,11 @@ export interface Translations {
     error: string;
     loggingActive: string;
     closePane: string;
+    search: string;
+    searchPlaceholder: string;
+    searchPrev: string;
+    searchNext: string;
+    closeSearch: string;
   };
   contextMenu: {
     copySelection: string;
@@ -239,6 +244,11 @@ const ZH_TW: Translations = {
     error: '連線錯誤',
     loggingActive: '持續寫入 Log 中',
     closePane: '關閉窗格 (Ctrl+Shift+W)',
+    search: '搜尋終端機內容 (Ctrl+Shift+F)',
+    searchPlaceholder: '搜尋輸出內容...',
+    searchPrev: '上一個 (Shift+Enter)',
+    searchNext: '下一個 (Enter)',
+    closeSearch: '關閉搜尋 (Esc)',
   },
   contextMenu: {
     copySelection: '複製選取文字',
@@ -446,6 +456,11 @@ const EN: Translations = {
     error: 'Error',
     loggingActive: 'Continuous logging active',
     closePane: 'Close Pane (Ctrl+Shift+W)',
+    search: 'Search Terminal (Ctrl+Shift+F)',
+    searchPlaceholder: 'Find in terminal...',
+    searchPrev: 'Previous (Shift+Enter)',
+    searchNext: 'Next (Enter)',
+    closeSearch: 'Close Search (Esc)',
   },
   contextMenu: {
     copySelection: 'Copy Selection',
