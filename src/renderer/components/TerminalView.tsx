@@ -99,7 +99,9 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
           ? t.terminal.error
           : pane.sessionConfig.type === 'ssh'
             ? t.terminal.ssh
-            : t.terminal.local;
+            : pane.sessionConfig.type === 'serial'
+              ? t.terminal.serial
+              : t.terminal.local;
 
   macrosRef.current = config.macros;
 
