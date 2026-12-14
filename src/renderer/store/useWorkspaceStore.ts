@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   closePane as closePaneInTree,
   createLeafPane,
+  findLeafPane,
   getAdjacentLeafPaneId,
   getAllLeafPanes,
   resizePaneByDelta,
@@ -206,14 +207,37 @@ export function useWorkspaceStore() {
     });
   }, []);
 
+  const tabsRef = useRef<TabState[]>(tabs);
+  tabsRef.current = tabs;
+  const activeTabIdRef = useRef<string>(activeTabId);
+  activeTabIdRef.current = activeTabId;
+
   const splitActivePane = useCallback(
-    (direction: SplitDirection, customConfig?: PaneSessionConfig) => {
+    async (direction: SplitDirection, customConfig?: PaneSessionConfig) => {
+      const currentTabId = activeTabIdRef.current;
+      const currentTab = tabsRef.current.find((t) => t.id === currentTabId);
+      let resolvedConfig = customConfig;
+      if (!resolvedConfig) {
+        let inheritedCwd: string | undefined;
+        if (currentTab) {
+          const activeLeaf = findLeafPane(currentTab.rootPane, currentTab.activePaneId);
+          if (activeLeaf?.sessionConfig.type === 'local') {
+            try {
+              inheritedCwd = await window.novaTerm.session.getCwd(activeLeaf.id);
+            } catch {
+              // Fallback to default home directory
+            }
+          }
+        }
+        resolvedConfig = { type: 'local', cwd: inheritedCwd };
+      }
+
       setTabs((prev) =>
         prev.map((tab) => {
-          if (tab.id !== activeTabId) return tab;
+          if (tab.id !== currentTabId) return tab;
           const newLeaf = createLeafPane(
-            customConfig ?? { type: 'local' },
-            customConfig?.type === 'ssh' ? 'SSH' : 'Local Shell',
+            resolvedConfig,
+            resolvedConfig.type === 'ssh' ? 'SSH' : 'Local Shell',
           );
           const updatedRoot = splitPaneInTree(
             tab.rootPane,
@@ -229,7 +253,7 @@ export function useWorkspaceStore() {
         }),
       );
     },
-    [activeTabId],
+    [],
   );
 
   const closePane = useCallback(
