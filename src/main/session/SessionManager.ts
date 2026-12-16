@@ -313,7 +313,7 @@ export class SessionManager {
     if (!managed) {
       return;
     }
-    managed.backend.close();
+    await managed.backend.close();
     await this.cleanupSession(paneId, managed);
   }
 

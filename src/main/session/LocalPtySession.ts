@@ -39,10 +39,115 @@ function parseOsc7Cwd(data: string): string | undefined {
   return latest;
 }
 
+export function collectDescendantPids(rootPid: number): number[] {
+  if (process.platform !== 'linux' || rootPid <= 0 || !fs.existsSync('/proc')) {
+    return [];
+  }
+
+  const childrenByParent = new Map<number, number[]>();
+  try {
+    const entries = fs.readdirSync('/proc');
+    for (const entry of entries) {
+      if (!/^\d+$/.test(entry)) continue;
+      const pid = Number(entry);
+      if (pid === rootPid) continue;
+      try {
+        const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
+        const rparen = stat.lastIndexOf(')');
+        if (rparen === -1) continue;
+        const fields = stat.slice(rparen + 2).trim().split(/\s+/);
+        const ppid = Number(fields[1]);
+        if (!Number.isFinite(ppid)) continue;
+        let list = childrenByParent.get(ppid);
+        if (!list) {
+          list = [];
+          childrenByParent.set(ppid, list);
+        }
+        list.push(pid);
+      } catch {
+        // Process may have exited while scanning
+      }
+    }
+  } catch {
+    return [];
+  }
+
+  const descendants: number[] = [];
+  const queue: number[] = [rootPid];
+  const visited = new Set<number>([rootPid]);
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const children = childrenByParent.get(current);
+    if (!children) continue;
+    for (const child of children) {
+      if (!visited.has(child)) {
+        visited.add(child);
+        descendants.push(child);
+        queue.push(child);
+      }
+    }
+  }
+
+  return descendants.reverse();
+}
+
+function isPidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException)?.code === 'EPERM';
+  }
+}
+
+function sendSignalSafe(pid: number, signal: NodeJS.Signals): void {
+  try {
+    process.kill(pid, signal);
+  } catch {
+    // Ignore ESRCH / EPERM
+  }
+}
+
+export async function terminateProcessTree(
+  rootPid: number,
+  ptyKill: () => void,
+): Promise<void> {
+  const descendants = collectDescendantPids(rootPid);
+
+  try {
+    ptyKill();
+  } catch {
+    // Already exited
+  }
+
+  if (process.platform !== 'linux' || rootPid <= 0) {
+    return;
+  }
+
+  for (const pid of descendants) {
+    sendSignalSafe(pid, 'SIGTERM');
+  }
+
+  const targets = [...descendants, rootPid];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (!targets.some(isPidAlive)) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  for (const pid of targets) {
+    if (isPidAlive(pid)) {
+      sendSignalSafe(pid, 'SIGKILL');
+    }
+  }
+}
+
 export interface TerminalSessionBackend {
   write(data: string): void;
   resize(cols: number, rows: number): void;
-  close(): void;
+  close(): Promise<void> | void;
   getCwd(): string | undefined;
 }
 
@@ -132,14 +237,12 @@ export class LocalPtySession implements TerminalSessionBackend {
     return this.initialCwd;
   }
 
-  public close(): void {
+  public async close(): Promise<void> {
     if (!this.closed) {
       this.closed = true;
-      try {
+      await terminateProcessTree(this.ptyProcess.pid, () => {
         this.ptyProcess.kill();
-      } catch {
-        // Already exited
-      }
+      });
     }
   }
 }
