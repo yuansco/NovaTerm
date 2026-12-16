@@ -53,6 +53,7 @@ export interface Translations {
     copySelection: string;
     copyAll: string;
     paste: string;
+    clear: string;
     saveSnapshot: string;
     startContinuousLog: string;
     stopContinuousLog: string;
@@ -258,6 +259,7 @@ const ZH_TW: Translations = {
     copySelection: '複製選取文字',
     copyAll: '複製全部終端機內容',
     paste: '貼上',
+    clear: '清除終端機畫面',
     saveSnapshot: '存檔 Log（快照）',
     startContinuousLog: '存檔 Log（持續寫入）',
     stopContinuousLog: '停止持續寫入 Log',
@@ -472,6 +474,7 @@ const EN: Translations = {
     copySelection: 'Copy Selection',
     copyAll: 'Copy Entire Terminal Buffer',
     paste: 'Paste',
+    clear: 'Clear Terminal',
     saveSnapshot: 'Save Log (Snapshot)',
     startContinuousLog: 'Save Log (Continuous Stream)',
     stopContinuousLog: 'Stop Continuous Log',

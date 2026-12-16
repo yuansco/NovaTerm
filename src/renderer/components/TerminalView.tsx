@@ -148,6 +148,13 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
     }
   }, [pane.id]);
 
+  const handleClear = useCallback(() => {
+    const term = termRef.current;
+    if (!term) return;
+    term.clear();
+    term.focus();
+  }, []);
+
   const handleSaveSnapshot = useCallback(async () => {
     const term = termRef.current;
     if (!term) return;
@@ -596,6 +603,7 @@ export const TerminalView: React.FC<TerminalViewProps> = ({
           isLogging={Boolean(pane.isLogging)}
           onCopy={handleCopy}
           onPaste={() => void handlePaste()}
+          onClear={handleClear}
           onSaveSnapshot={() => void handleSaveSnapshot()}
           onToggleContinuousLog={() => void handleToggleContinuousLog()}
           onSplit={onSplit}

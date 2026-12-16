@@ -10,6 +10,7 @@ interface ContextMenuProps {
   isLogging: boolean;
   onCopy: () => void;
   onPaste: () => void;
+  onClear: () => void;
   onSaveSnapshot: () => void;
   onToggleContinuousLog: () => void;
   onSplit: (direction: SplitDirection) => void;
@@ -25,6 +26,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   isLogging,
   onCopy,
   onPaste,
+  onClear,
   onSaveSnapshot,
   onToggleContinuousLog,
   onSplit,
@@ -53,7 +55,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   }, [onClose]);
 
   const left = Math.min(x, window.innerWidth - 230);
-  const top = Math.min(y, window.innerHeight - 280);
+  const top = Math.min(y, window.innerHeight - 315);
 
   return (
     <div
@@ -81,6 +83,15 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       >
         <span>{t.contextMenu.paste}</span>
         <span>Ctrl+Shift+V</span>
+      </button>
+      <button
+        className="context-menu-item"
+        onClick={() => {
+          onClear();
+          onClose();
+        }}
+      >
+        <span>{t.contextMenu.clear}</span>
       </button>
 
       <div className="context-menu-divider" />
