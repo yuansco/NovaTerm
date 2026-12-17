@@ -83,6 +83,12 @@
         "nsis",
         "portable"
       ]
+    },
+    "nsis": {
+      "artifactName": "${name}_Setup_${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${name}_${version}.${ext}"
     }
   }
 }
